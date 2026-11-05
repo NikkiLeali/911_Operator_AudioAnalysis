@@ -10,11 +10,14 @@ from pathlib import Path
 
 
 # get the call id for file naming
-def get_call_id(audio_path: Path) -> str:
-    match = re.fullmatch(r"(\d+)_AUDIO", audio_path.stem)
+def get_call_id(file_path: Path) -> str:
+    match = re.fullmatch(
+        r"(\d+)_(AUDIO|QA|TRANSCRIPT|DIARIZATION|ALIGNED)",
+        file_path.stem
+    )
 
     if not match:
-        raise ValueError(f"Invalid audio filename: {audio_path.name}")
+        raise ValueError(f"Invalid filename: {file_path.name}")
 
     return match.group(1)
 
