@@ -1,2 +1,3 @@
 openai-whisper
 pyannote.audio
+python-dotenv

@@ -6,7 +6,6 @@ output goes to data/02_transcripts/
 '''
 
 import json
-import re
 from pathlib import Path
 
 import whisper
