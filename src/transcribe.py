@@ -8,7 +8,9 @@ output goes to data/02_transcripts/
 import json
 import re
 from pathlib import Path
+
 import whisper
+from utils import get_call_id
 
 
 AUDIO_DIR = Path("data/01_audio")
@@ -16,16 +18,6 @@ OUTPUT_DIR = Path("data/02_transcripts")
 MODEL_NAME = "small.en"
 
 EXTENSIONS = {".mp3"} # add as needed
-
-
-# get the call id for file naming
-def get_call_id(audio_path):
-    match = re.fullmatch(r"(\d+)_AUDIO", audio_path.stem)
-
-    if not match:
-        raise ValueError(f"Invalid audio filename: {audio_path.name}")
-
-    return match.group(1)
 
 
 def main():
