@@ -1,20 +1,31 @@
 # src/transcribe.py
 
 '''
-transcribe raw audio files from data/audio into text
-output goes to data/transcripts
+transcribe raw audio files from data/01_audio/ into text
+output goes to data/02_transcripts/
 '''
 
 import json
+import re
 from pathlib import Path
 import whisper
 
 
-AUDIO_DIR = Path("data/audio")
-OUTPUT_DIR = Path("data/transcripts")
+AUDIO_DIR = Path("data/01_audio")
+OUTPUT_DIR = Path("data/02_transcripts")
 MODEL_NAME = "small.en"
 
 EXTENSIONS = {".mp3"} # add as needed
+
+
+# get the call id for file naming
+def get_call_id(audio_path):
+    match = re.fullmatch(r"(\d+)_AUDIO", audio_path.stem)
+
+    if not match:
+        raise ValueError(f"Invalid audio filename: {audio_path.name}")
+
+    return match.group(1)
 
 
 def main():
@@ -28,8 +39,10 @@ def main():
     # load model only once
     model = None
 
+    # loop through all files in data/01_audio/
     for audio_path in audio_files:
-        output_path = OUTPUT_DIR / f"{audio_path.stem}.json"
+        call_id = get_call_id(audio_path)
+        output_path = OUTPUT_DIR / f"{call_id}_TRANSCRIPT.json"
 
         # check if audio has been transcribed already
         if output_path.exists():
@@ -41,7 +54,7 @@ def main():
 
         print(f"Transcribing {audio_path.name}")
 
-        # transcribe with model
+        # actually transcribe
         result = model.transcribe(
             str(audio_path),
             language="en",
@@ -49,6 +62,7 @@ def main():
         )
 
         output = {
+            "call_id": call_id,
             "audio_file": audio_path.name,
             "model": MODEL_NAME,
             "language": result["language"],
