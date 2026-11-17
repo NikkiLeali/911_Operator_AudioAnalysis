@@ -17,28 +17,37 @@ OUTPUT_DIR = Path("data/02_transcripts")
 MODEL_NAME = "small.en"
 
 EXTENSIONS = {".mp3"} # add as needed
-
+BATCH_SIZE = 10  # set to None to process all files
 
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     audio_files = sorted(
-        path for path in AUDIO_DIR.iterdir()
-        if path.suffix.lower() in EXTENSIONS
+        (path for path in AUDIO_DIR.iterdir()
+        if path.is_file() and path.suffix.lower() in EXTENSIONS),
+        key=lambda path: int(get_call_id(path))
     )
+
+    # find files that haven't been transcribed yet
+    remaining_files = [
+        path for path in audio_files
+        if not (OUTPUT_DIR / f"{get_call_id(path)}_TRANSCRIPT.json").exists()
+    ]
+    print(f"Total audio files: {len(audio_files)}")
+    print(f"Already transcribed: {len(audio_files) - len(remaining_files)}")
+    print(f"Remaining: {len(remaining_files)}")
+
+    # only process the next batch
+    if BATCH_SIZE is not None:
+        remaining_files = remaining_files[:BATCH_SIZE]
 
     # load model only once
     model = None
 
-    # loop through all files in data/01_audio/
-    for audio_path in audio_files:
+    # loop through the next batch of unprocessed audio files
+    for audio_path in remaining_files:
         call_id = get_call_id(audio_path)
         output_path = OUTPUT_DIR / f"{call_id}_TRANSCRIPT.json"
-
-        # check if audio has been transcribed already
-        if output_path.exists():
-            print(f"Skipping {audio_path.name}: transcript exists")
-            continue
 
         if model is None:
             model = whisper.load_model(MODEL_NAME)
