@@ -1,3 +1,5 @@
 openai-whisper
 pyannote.audio
 python-dotenv
+pdfplumber
+pandas
