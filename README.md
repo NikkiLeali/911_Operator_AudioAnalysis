@@ -63,6 +63,8 @@ data/
 
 This data folder numbering system follows the pipeline for transcribing and diarizing the original audio files.
 
+NOTE: Audio file `453` has a typo that needs to be fixed. Additionally, Audio file 26 is in two parts. Rather than cleanly merging or resturctuing logic, I temporarily dropped this from the dataset. 
+
 ### File Naming
 
 For consistency, files will be named as
