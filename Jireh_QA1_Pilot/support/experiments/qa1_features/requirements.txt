@@ -1,0 +1,7 @@
+# Dedicated acoustic-analysis environment; no GPU inference packages.
+numpy==2.4.6
+scipy==1.17.1
+soundfile==0.14.0
+praat-parselmouth==0.4.7
+opensmile==2.6.0
+matplotlib>=3.9,<4
