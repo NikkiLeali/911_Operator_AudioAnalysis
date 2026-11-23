@@ -20,6 +20,6 @@ def get_call_id(file_path: Path) -> str:
     if not match:
         raise ValueError(f"Invalid filename: {file_path.name}")
 
-    return match.group(1) 
+    return match.group(1) or match.group(2)
 
 
