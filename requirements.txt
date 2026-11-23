@@ -3,3 +3,4 @@ pyannote.audio
 python-dotenv
 pdfplumber
 pandas
+ipykernel
