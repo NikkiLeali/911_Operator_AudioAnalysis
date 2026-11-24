@@ -34,10 +34,9 @@ continue to match.
 | Pretrained model outputs and comparison | `data/08_remote_qa1/` |
 | Independent original/processed audio and speaker timelines | `data/10_qa1_audio_only/remote/run_001/` |
 
-The [model experiment](../experiments/remote_qa1/README.md) describes inference.
+The [main README](../../README.md#model-selection) explains the model choices.
 The [audio-only experiment](../experiments/qa1_audio_only/README.md) describes
-noise reduction and the separate speaker timelines. Model inference remains
-restricted to QA1.
+noise reduction and the separate speaker timelines.
 
 ## Feature extraction
 
@@ -81,7 +80,6 @@ corrections alone do not establish either accuracy measure.
 experiments/qa1_features/.venv/bin/python -m unittest discover -s tests -p test_acoustic_pilot.py -v
 experiments/qa1_audio_only/.venv/bin/python -m unittest discover -s tests -p test_qa1_audio_only.py -v
 experiments/qa1_validation/.venv/bin/python -m unittest discover -s tests -p test_qa1_validation.py -v
-python3 -m unittest discover -s tests -p test_remote_pilot.py -v
 ```
 
 These checks use synthetic fixtures and preserve the saved call outputs.

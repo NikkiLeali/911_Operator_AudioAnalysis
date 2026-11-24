@@ -13,7 +13,7 @@ not replace the older pipeline or any previous results.
 ## Environment and execution
 
 The separate environment is `experiments/qa1_features/.venv`. It runs on the local
-CPU; no Jarvis job, system package, GPU configuration, or earlier environment is
+CPU; no remote job, system package, GPU configuration, or earlier environment is
 changed. The resolved package versions are in `requirements.lock.txt` and copied
 into each run. The initial dependency specifications are in `requirements.txt`.
 

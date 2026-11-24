@@ -1,6 +1,6 @@
 """QA1 only: audio -> raw diarization -> cited noise reduction -> diarization.
 
-Run in the existing isolated Jarvis environment. No transcript or QA input.
+Run in the existing isolated GPU environment. No transcript or QA input.
 The pretrained diarizer is a declared replacement for Chin's unspecified
 energy/change-point grouping implementation, not a method attributed to Chin.
 """
@@ -19,7 +19,7 @@ import time
 SHA = "fe3d7e4347baefb33b0a3b98a371b975904d1d24d54f7629351c86fab05a30fd"
 MODEL = {"repo": "nvidia/Nemotron-3-Diarization",
          "revision": "52a432672732425e4c19765b9fec9b5810e6f4ba"}
-ROOT = Path("/isis/home/katebej/cps_911_qa1_pilot")
+ROOT = Path(os.environ.get("PILOT_ROOT", Path(__file__).resolve().parents[2]))
 HERE = Path(__file__).resolve().parent
 
 
@@ -40,7 +40,7 @@ def main():
     if digest(source) != SHA:
         raise ValueError("This experiment accepts only confirmed QA1")
     if Path(sys.prefix).resolve() != (ROOT / ".venv").resolve():
-        raise RuntimeError("Use the existing isolated Jarvis environment")
+        raise RuntimeError("Use the isolated GPU workspace environment at PILOT_ROOT/.venv")
     # Only one cooperating experiment can acquire this lock at a time.
     import fcntl
     with (ROOT / "pilot.lock").open("a") as lock:

@@ -67,30 +67,16 @@ The new MFCCs are not numerically interchangeable with eGeMAPS MFCC1–4.
 ## Isolated execution
 
 Local packages are in this folder's `.venv`; dependencies are pinned in
-`requirements.lock.txt`. Existing environments are unchanged. Remote inference
-uses the existing project environment and pinned weights read-only under
-`/isis/home/katebej/cps_911_qa1_pilot`. Its new inputs/results are confined to
-`experiments/qa1_audio_only/`. All outputs refuse to overwrite an existing run.
-
-The remote `diarize.py` accepts only the confirmed QA1 file hash, verifies the
-model hashes, acquires the project inference lock, and checks GPU utilization
-before using GPU 0. Inference is offline. No shell profile, system package,
-GPU setting, or persistent service is changed.
+`requirements.lock.txt`. Feature extraction uses the saved audio and speaker
+timelines in `data/10_qa1_audio_only/remote/run_001`. Existing result directories
+are protected against overwriting.
 
 ```bash
 python3.11 -m venv experiments/qa1_audio_only/.venv
 experiments/qa1_audio_only/.venv/bin/python -m pip install -r experiments/qa1_audio_only/requirements.lock.txt
 ```
 
-Remote command, after placing only `1_AUDIO.flac` in this experiment's `inputs/`
-and copying `diarize.py` and `signal_methods.py` alongside it:
-
-```bash
-/isis/home/katebej/cps_911_qa1_pilot/run python /isis/home/katebej/cps_911_qa1_pilot/experiments/qa1_audio_only/diarize.py --gpu 0
-```
-
-Remote output is retained and copied into
-`data/10_qa1_audio_only/remote/run_001`. Local commands:
+Local commands:
 
 ```bash
 experiments/qa1_audio_only/.venv/bin/python experiments/qa1_audio_only/run.py --run-name run_001
@@ -151,5 +137,5 @@ transcript data read. They do not measure accuracy on real calls.
 - `data/11_qa1_method_comparison/run_001/`: HTML report, PNG/SVG figures,
   numeric comparisons, and comparison provenance.
 
-All recordings/results remain identifiable private local/authorized-Jarvis data,
+All recordings/results remain identifiable private local/authorized-remote data,
 ignored by Git. Original audio, previous pilot outputs, and QA labels are retained.
