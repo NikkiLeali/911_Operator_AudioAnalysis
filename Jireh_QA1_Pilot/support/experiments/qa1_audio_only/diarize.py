@@ -40,7 +40,7 @@ def main():
     if digest(source) != SHA:
         raise ValueError("This experiment accepts only confirmed QA1")
     if Path(sys.prefix).resolve() != (ROOT / ".venv").resolve():
-        raise RuntimeError("Use the existing isolated GPU environment")
+        raise RuntimeError("Use the isolated GPU workspace environment at PILOT_ROOT/.venv")
     # Only one cooperating experiment can acquire this lock at a time.
     import fcntl
     with (ROOT / "pilot.lock").open("a") as lock:

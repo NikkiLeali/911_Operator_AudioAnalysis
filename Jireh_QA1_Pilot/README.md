@@ -75,7 +75,6 @@ I still need to check that the speaker labels are correct throughout the call an
 
 | Material | Location |
 | --- | --- |
-| Model-comparison rationale and saved observations | [Remote experiment notes](support/experiments/remote_qa1/README.md) |
 | Acoustic feature extraction | [Method and implementation](support/experiments/qa1_features/README.md) |
 | Audio-only MFCC extraction | [Method and implementation](support/experiments/qa1_audio_only/README.md) |
 | Speaker-level acoustic measurements | Local output: `support/data/09_qa1_features/run_002/speaker_features.csv` |
