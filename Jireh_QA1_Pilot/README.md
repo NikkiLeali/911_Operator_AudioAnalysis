@@ -34,7 +34,7 @@ I keep the original timestamps for all sections so I can study pauses and speake
 
 **Dantas et al. (2026), [Prosodic-Acoustic and Perceptual Analyses of Vocal Expressiveness in Emergency Call Center Operators: A Pilot Study](https://doi.org/10.1016/j.jvoice.2026.09.067)** was a useful starting point because it examined operators' vocal delivery alongside human impressions of their communication. That connects to the team's interest in tone, calmness, reassurance, and related QA items.
 
-The study manually removed caller speech, corrected annotations, and selected calls without overlapping speech. I adapted the extraction process to use automatic speaker intervals so it could be repeated across calls. Praat supplies pitch, pitch variation, recorded level, and harmonics-to-noise ratio. Saved Whisper words supply approximate word rate and retain language context. This implements a selected set of acoustic measurements; detailed settings and departures from the published method are recorded in the [acoustic-method documentation](support/experiments/qa1_features/README.md).
+The study manually removed caller speech, corrected annotations, and selected calls without overlapping speech. I adapted the extraction process to use automatic speaker intervals. Praat supplies pitch, pitch variation, recorded level, and harmonics-to-noise ratio. Saved Whisper words supply approximate word rate and retain language context. This covers selected measurements from the study; its detailed phonetic annotation and rhythm analysis have not been reproduced.
 
 **I added eGeMAPS from separate literature.** [Eyben et al.'s standardized feature set](https://sail.usc.edu/publications/files/eyben-preprinttaffc-2015.pdf), implemented through openSMILE, provides a broader, consistently defined set of voice measurements. It adds 88 summary values per eligible speech interval, including pitch, loudness, voice-quality, and spectral descriptors. Its purpose is to give the team additional features to examine alongside the selected Dantas et al. measurements.
 
@@ -71,15 +71,12 @@ The original-audio approaches produced the same shared acoustic measurements usi
 
 I still need to check that the speaker labels are correct throughout the call and that the voice measurements are reliable with this telephone audio. These checks will help determine which measurements to use when analyzing more calls.
 
-## Saved implementation and outputs
+## Analysis code
 
 | Material | Location |
 | --- | --- |
-| Acoustic feature extraction | [Method and implementation](support/experiments/qa1_features/README.md) |
-| Audio-only MFCC extraction | [Method and implementation](support/experiments/qa1_audio_only/README.md) |
-| Speaker-level acoustic measurements | Local output: `support/data/09_qa1_features/run_002/speaker_features.csv` |
-| eGeMAPS speaker summaries | Local output: `support/data/09_qa1_features/run_002/egemaps_speaker_medians.csv` |
-| MFCC summaries | Local output: `support/data/10_qa1_audio_only/run_001/mfcc_12_vectors.csv` |
-| Environment setup and execution | [Pipeline setup](support/docs/PIPELINE_SETUP.md) |
+| Acoustic feature extraction | [run.py](support/experiments/qa1_features/run.py) |
+| Audio-only MFCC extraction | [run.py](support/experiments/qa1_audio_only/run.py) |
+| Comparison of the two approaches | [compare.py](support/experiments/qa1_audio_only/compare.py) |
 
-The team's separate statistics notebook uses 642 calls. The difference from the local 644-call metadata is recorded in the [cohort notes](support/docs/COHORT_NOTES.md) for reconciliation before combining results.
+The team's statistics notebook uses 642 calls, while the local QA metadata contains 644. The included call IDs need to be reconciled before combining these results.
