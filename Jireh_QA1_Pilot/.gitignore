@@ -69,3 +69,12 @@ support/presentation/verification.json
 /support/docs/WORKSPACE_NOTES.md
 /support/docs/notes.md
 /support/experiments/qa1_validation/check_review_ui.py
+
+# Remote experiment setup and its checks stay local.
+/support/experiments/remote_qa1/
+/support/tests/test_remote_pilot.py
+
+# Detailed experiment notes and personal setup instructions stay local.
+/support/experiments/*/README.md
+/support/docs/COHORT_NOTES.md
+/support/docs/PIPELINE_SETUP.md
