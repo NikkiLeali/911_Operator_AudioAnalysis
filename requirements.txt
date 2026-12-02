@@ -3,4 +3,8 @@ pyannote.audio
 python-dotenv
 pdfplumber
 pandas
+numpy
+matplotlib
+opensmile
+soundfile
 ipykernel
