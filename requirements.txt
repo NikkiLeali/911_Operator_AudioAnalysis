@@ -3,6 +3,7 @@ pyannote.audio
 python-dotenv
 pdfplumber
 pandas
+pyarrow
 numpy
 matplotlib
 opensmile

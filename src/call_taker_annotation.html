@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Call-taker annotation</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; color: #17212b; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: .3rem; }
+    .panel { border: 1px solid #b9c5cf; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+    .segment { border-bottom: 1px solid #e1e6eb; padding: .6rem 0; }
+    .segment button { margin-right: .5rem; }
+    label { display: block; font-weight: 600; margin: 1rem 0 .3rem; }
+    select, textarea { font: inherit; max-width: 100%; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 7rem; }
+    audio { width: 100%; }
+    button { font: inherit; cursor: pointer; }
+    .navigation { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+    #save-status { min-height: 1.5em; }
+    .error { color: #ad1c16; font-weight: 600; }
+    .muted { color: #465968; }
+  </style>
+</head>
+<body>
+  <h1>Manual call-taker review</h1>
+  <p id="mode" class="muted">Local data only. Labels are manual; no automated candidate is shown.</p>
+  <p id="progress"></p>
+  <div class="navigation">
+    <button id="previous" type="button">Previous</button>
+    <button id="next" type="button">Next</button>
+    <button id="resume" type="button">Next incomplete</button>
+    <button id="retry" type="button" hidden>Retry saving</button>
+    <span id="save-status" role="status"></span>
+  </div>
+  <section class="panel">
+    <h2 id="call-title"></h2>
+    <audio id="audio" controls preload="metadata"></audio>
+    <p id="audio-status" class="error" hidden>Audio unavailable for this call.</p>
+    <p id="segment-help" class="muted">Select a timestamp to play from that point. Transcript segments beginning before 30 seconds are shown in full.</p>
+    <div id="region-nav" class="navigation" hidden>
+      <button type="button" data-region="beginning">Beginning</button>
+      <button type="button" data-region="middle">Middle</button>
+      <button type="button" data-region="end">End</button>
+      <button type="button" data-region="all">All segments</button>
+    </div>
+    <p id="region-status" class="muted" hidden></p>
+    <div id="segments"></div>
+  </section>
+  <section class="panel">
+    <label for="label">Call-taker speaker</label>
+    <select id="label"></select>
+    <label for="flag">Potential speaker-assignment error</label>
+    <select id="flag">
+      <option value="">Not reviewed</option>
+      <option value="no">No</option>
+      <option value="yes">Yes</option>
+      <option value="uncertain" id="uncertain-option" hidden>Uncertain</option>
+    </select>
+    <label for="notes">Reviewer notes</label>
+    <textarea id="notes"></textarea>
+    <p id="decision-help" class="muted">Existing labels and notes are imported from the original review. Error flags start as “Not reviewed”; check existing notes before deciding.</p>
+  </section>
+  <script>
+    const $ = id => document.getElementById(id);
+    let current = null, dirty = false, timer = null, saving = null, revision = 0, loading = false;
+
+    function showStatus(text, error = false) {
+      $("save-status").textContent = text;
+      $("save-status").className = error ? "error" : "";
+      $("retry").hidden = !error;
+    }
+
+    async function readResponse(response) {
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
+      return body;
+    }
+
+    function collect() {
+      return {
+        call_id: current.call.call_id,
+        speaker_label: $("label").value,
+        speaker_assignment_error: $("flag").value,
+        reviewer_notes: $("notes").value
+      };
+    }
+
+    function updateProgress(data) {
+      $("progress").textContent = `Call ${data.index + 1} of ${data.total} · ${data.labeled} labeled · ${data.error_reviewed} error flags reviewed` +
+        (data.audit_mode ? ` · ${data.completed} fully reviewed` : "");
+    }
+
+    function save() {
+      clearTimeout(timer);
+      if (saving) return saving;
+      if (!dirty) return Promise.resolve();
+      saving = (async () => {
+        while (dirty) {
+          const annotation = collect(), index = current.index, savedRevision = revision;
+          showStatus("Saving…");
+          try {
+            const result = await readResponse(await fetch("/api/save", {
+              method: "POST",
+              headers: {"Content-Type": "application/json"},
+              body: JSON.stringify({index, annotation})
+            }));
+            updateProgress(result);
+            if (savedRevision === revision) dirty = false;
+          } catch (error) {
+            showStatus(`Not saved: ${error.message}`, true);
+            return;
+          }
+        }
+        showStatus("Saved locally");
+      })().finally(() => { saving = null; });
+      return saving;
+    }
+
+    function changed(delay) {
+      dirty = true;
+      revision++;
+      showStatus("Unsaved changes");
+      clearTimeout(timer);
+      timer = setTimeout(save, delay);
+    }
+
+    function render(data) {
+      current = data;
+      $("mode").textContent = `${data.review_mode || "All calls"} · Local data only. Labels are manual; no automated candidate is shown.`;
+      updateProgress(data);
+      $("call-title").textContent = `Call ${data.call.call_id}`;
+      $("previous").disabled = data.index === 0;
+      $("next").disabled = data.index === data.total - 1;
+      $("audio-status").hidden = data.audio_available;
+      $("audio").hidden = !data.audio_available;
+      $("audio").src = data.audio_available ? `/audio?index=${data.index}` : "";
+      $("region-nav").hidden = !data.audit_mode;
+      $("region-status").hidden = !data.audit_mode;
+      $("uncertain-option").hidden = !data.audit_mode;
+      $("segment-help").textContent = data.audit_mode
+        ? "Choose beginning, middle, or end of the diarization timeline, then select a timestamp to listen. Overlapping speakers are shown separately."
+        : "Select a timestamp to play from that point. Transcript segments beginning before 30 seconds are shown in full.";
+      $("decision-help").textContent = data.audit_mode
+        ? "A call is complete only after choosing a speaker or Unresolved AND selecting Yes, No, or Uncertain for the error decision. Autosave works even for incomplete calls."
+        : "Existing labels and notes are imported from the original review. Error flags start as “Not reviewed”; check existing notes before deciding.";
+      $("label").replaceChildren();
+      for (const [value, text] of [
+        ["", "Not reviewed"], ["UNRESOLVED", "Unresolved"],
+        ...data.call.speakers.map(speaker => [speaker, speaker])
+      ]) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = text;
+        $("label").append(option);
+      }
+      $("label").value = data.annotation.speaker_label;
+      $("flag").value = data.annotation.speaker_assignment_error;
+      $("notes").value = data.annotation.reviewer_notes;
+      renderSegments(data.audit_mode ? "beginning" : "all");
+      showStatus("Saved locally");
+    }
+
+    function renderSegments(region) {
+      const data = current, segments = data.call.segments;
+      let selected = segments;
+      if (data.audit_mode && region !== "all") {
+        const end = Math.max(...segments.map(segment => segment.end));
+        const bounds = {beginning: [0, end / 3], middle: [end / 3, 2 * end / 3], end: [2 * end / 3, end]};
+        const [start, stop] = bounds[region];
+        selected = segments.filter(segment => segment.end > start && segment.start < stop);
+        $("region-status").textContent = `${region[0].toUpperCase() + region.slice(1)}: ${start.toFixed(1)}–${stop.toFixed(1)} s of diarized timeline`;
+      } else if (data.audit_mode) {
+        $("region-status").textContent = "All diarization segments";
+      }
+      $("segments").replaceChildren();
+      for (const segment of selected) {
+        const row = document.createElement("div");
+        row.className = "segment";
+        const time = document.createElement("button");
+        time.type = "button";
+        time.textContent = `${segment.start.toFixed(2)}–${segment.end.toFixed(2)} s`;
+        time.disabled = !data.audio_available;
+        time.addEventListener("click", () => {
+          $("audio").currentTime = segment.start;
+          $("audio").play().catch(error => showStatus(`Audio playback failed: ${error.message}`, true));
+        });
+        const content = document.createElement("span");
+        content.textContent = data.audit_mode
+          ? segment.speaker
+          : `${segment.speaker}${segment.crosses_cutoff ? " (crosses 30 s)" : ""}: ${segment.text}`;
+        row.append(time, content);
+        $("segments").append(row);
+      }
+      if (!selected.length) $("segments").textContent = "No diarization segments in this region.";
+    }
+
+    async function load(index) {
+      if (loading) return;
+      loading = true;
+      for (const id of ["previous", "next", "resume", "label", "flag", "notes"]) $(id).disabled = true;
+      try {
+        await save();
+        if (dirty) return;
+        const query = index === null ? "" : `?index=${index}`;
+        render(await readResponse(await fetch(`/api/call${query}`)));
+      } catch (error) {
+        showStatus(`Could not load call: ${error.message}`, true);
+      } finally {
+        loading = false;
+        for (const id of ["resume", "label", "flag", "notes"]) $(id).disabled = false;
+        $("previous").disabled = !current || current.index === 0;
+        $("next").disabled = !current || current.index === current.total - 1;
+      }
+    }
+
+    $("label").addEventListener("change", () => changed(0));
+    $("flag").addEventListener("change", () => changed(0));
+    $("notes").addEventListener("input", () => changed(500));
+    $("previous").addEventListener("click", () => load(current.index - 1));
+    $("next").addEventListener("click", () => load(current.index + 1));
+    $("resume").addEventListener("click", () => load(null));
+    $("retry").addEventListener("click", () => save());
+    $("region-nav").addEventListener("click", event => {
+      const region = event.target.dataset.region;
+      if (region) renderSegments(region);
+    });
+    window.addEventListener("beforeunload", event => {
+      if (dirty || saving) { event.preventDefault(); event.returnValue = ""; }
+    });
+    load(null);
+  </script>
+</body>
+</html>

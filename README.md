@@ -43,10 +43,59 @@ To get final diarized transcripts, run
 ```bash
 python src/transcribe.py
 python src/diarize.py
-python src/align speakers.py
+python src/align_speakers.py
 ```
 
 Each steps output is saved into their respective data folder. The final useable transcripts are located in `data/04_aligned`
+
+## Pipeline
+
+Generate speaker-labeled transcripts:
+
+python src/transcribe.py
+python src/diarize.py
+python src/align_speakers.py
+
+Final transcripts are stored in data/04_aligned/.
+
+### Speaker-Role Identification
+
+Call-takers are identified using manual annotations and empirically derived linguistic patterns: service greetings, location requests, and callback requests.
+
+python src/sample_call_openings.py
+python src/annotate_call_takers.py
+
+### Speaker-Role Validation
+
+Evaluate the frozen linguistic identification method using the held-out manual annotations.
+
+python src/evaluate_frozen_roles.py prepare
+python src/annotate_call_takers.py --validation
+python src/evaluate_frozen_roles.py evaluate
+
+## Final Speaker Roles
+
+Combine manual and automatic assignments, review unresolved calls, and generate the finalized speaker-role dataset.
+
+python src/consolidate_speaker_roles.py
+python src/annotate_call_takers.py --remaining
+python src/finalize_speaker_roles.py
+
+Outputs are stored in data/07_speaker_roles/. Preserve existing annotations and operator mappings.
+
+## Acoustic Feature Extraction
+
+Extract turn-level and frame-level acoustic features using openSMILE eGeMAPSv02, focusing on F0, loudness, jitter, shimmer, and HNR.
+
+python src/extract_acoustic_features.py
+
+## Call-Level Acoustic Aggregation
+
+Aggregate acoustic measurements across call-taker speech turns.
+
+python src/aggregate_acoustic_features.py
+
+The resulting call_level_features.csv contains pooled-frame statistics, within-turn variability, duration-weighted functionals, and extraction-quality indicators.
 
 ## About the Data
 
@@ -59,10 +108,16 @@ data/
 ├── 02_transcripts/       # Whisper transcription outputs
 ├── 03_diarization/       # speaker diarization outputs
 ├── 04_aligned/           # final speaker-labeled transcripts
-└── 05_descriptive_stats/ # descriptive stats output on provided data
+├── 05_descriptive_stats/ # QA data and QA descriptive outputs
+├── 06_acoustic_features/ # extracted turn, frame and call-level features
+└── 07_speaker_roles/     # role annotations, validation and final assignments
 ```
 
 This data folder numbering system follows the pipeline for transcribing and diarizing the original audio files.
+The finalized role CSV is stored in `07_speaker_roles/`. A local symbolic link
+at `data/07_speaker_roles/finalized_speaker_roles.csv` is retained solely for
+the existing extraction script and its run-manifest hash; it is not a second
+copy. Keep the link when resuming the existing extraction run.
 
 NOTE: Audio file `453` has a typo that needs to be fixed. Additionally, Audio file 26 is in two parts. Rather than cleanly merging or resturctuing logic, I temporarily dropped this from the dataset.
 
