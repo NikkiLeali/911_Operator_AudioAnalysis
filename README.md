@@ -97,6 +97,18 @@ python src/aggregate_acoustic_features.py
 
 The resulting call_level_features.csv contains pooled-frame statistics, within-turn variability, duration-weighted functionals, and extraction-quality indicators.
 
+## Linguistic Features
+
+`notebooks/linguistic_semantic_features.ipynb` extracts eight features of operator speech over the whole call from `data/04_aligned`, using the operator labels in `data/07_speaker_roles/finalized_speaker_roles.csv`: MATTR, utterance length (mean, std), lexical density, and NRC VAD valence and arousal (mean, std). Outputs go to `data/05_descriptive_stats/`
+
+Added dependency: `spacy` and english model
+
+```bash
+python -m spacy download en_core_web_sm
+```
+
+Download the NRC VAD Lexicon by hand into `data/lexicons/NRC-VAD-Lexicon-v2.1.txt` (git-ignored). Find it here: https://saifmohammad.com/WebPages/nrc-vad.html
+
 ## About the Data
 
 The organization of the data folder is
