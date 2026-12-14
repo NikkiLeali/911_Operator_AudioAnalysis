@@ -10,3 +10,9 @@ opensmile
 soundfile
 ipykernel
 statsmodels
+scipy
+scikit-learn
+statsmodels
+vaderSentiment
+sentence-transformers
+spacy

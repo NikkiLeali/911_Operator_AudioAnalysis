@@ -9,3 +9,7 @@ venv/
 
 # data
 data/
+
+# exploratory clustering notebooks 
+notebooks/clustering_analysis.ipynb
+notebooks/clustering_explorations.ipynb
