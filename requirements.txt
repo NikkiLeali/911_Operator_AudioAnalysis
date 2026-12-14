@@ -9,3 +9,4 @@ matplotlib
 opensmile
 soundfile
 ipykernel
+statsmodels
