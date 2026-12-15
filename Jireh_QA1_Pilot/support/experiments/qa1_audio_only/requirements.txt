@@ -1,2 +1,0 @@
--r ../qa1_features/requirements.lock.txt
-python_speech_features==0.6

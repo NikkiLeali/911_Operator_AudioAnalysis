@@ -97,6 +97,16 @@ python src/aggregate_acoustic_features.py
 
 The resulting call_level_features.csv contains pooled-frame statistics, within-turn variability, duration-weighted functionals, and extraction-quality indicators.
 
+## Matched calls and simulated conversations
+
+How similar do two calls sound when their QA ratings agree? The [matched-call notebook](notebooks/call_profiles/matched_calls.ipynb) compares 12 measurements of the operator's pitch, loudness and voice quality. Among calls with similar QA ratings and the same recorded call type, the median acoustic distance was **2.08 for the same operator** and **3.94 for different operators**.
+
+**[Download the synthetic call player](notebooks/call_profiles/simulations.html)** using GitHub's **Download raw file** button, then open the file in a browser. It works offline. Choose a version, jump to a wait or interruption, and switch between both voices and the operator alone. All four versions use synthetic voices and fictional personal details.
+
+The [simulation notebook](notebooks/call_profiles/simulations.ipynb) runs directly from the player and the aggregate reference statistics. It reuses the team's extractor to measure how the operator's profile changes across the four versions. The simulations have no independent QA ratings.
+
+To repeat the comparisons with recorded calls, keep `call_level_features.csv` in `data/06_acoustic_features/` and `qa_data.csv` in `data/05_descriptive_stats/`. If the QA table lacks `call_type`, the notebook reads item 1.2 from the local forms in `data/00_qa/`. The notebooks display aggregate results and leave the input files unchanged.
+
 ## Linguistic Features
 
 `notebooks/linguistic_semantic_features.ipynb` extracts eight features of operator speech over the whole call from `data/04_aligned`, using the operator labels in `data/07_speaker_roles/finalized_speaker_roles.csv`: MATTR, utterance length (mean, std), lexical density, and NRC VAD valence and arousal (mean, std). Outputs go to `data/05_descriptive_stats/`

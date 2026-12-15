@@ -1,3 +1,0 @@
--r ../qa1_audio_only/requirements.lock.txt
-jiwer==4.0.0
-pyannote.metrics==4.0.0
